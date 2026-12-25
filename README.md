@@ -21,14 +21,30 @@ This project analyzes historical credit card transaction data to identify suspic
 * Power Query
 * DAX
 * Microsoft Excel / CSV
-* Python (Autoencoder Notebook)
+* Python (existing Autoencoder notebook, training not reverified)
 
 ## Files Included
 
 * `report.pdf` – Detailed Project Report
 * `dashboard.pbix` – Power BI Dashboard File
-* `fraud-detection-autoencoder.ipynb` – ML Fraud Detection Notebook
-* `screenshots/` – Dashboard Images
+* `dashboard.pbix.zip` – archived Power BI dashboard
+* `autoencoder-model(1).ipynb` – the actual Jupyter notebook (JSON)
+* `autoencoder-model-export.html` – unchanged HTML/Excel-style export formerly mislabeled as a notebook; not executable in Jupyter
+* `Dashboard.png` – dashboard preview
+
+## Notebook and dashboard usage
+
+Open `dashboard.pbix` in Power BI Desktop. Open the actual notebook
+`autoencoder-model(1).ipynb` using Jupyter only after reviewing the cells,
+their dataset/setup requirements and original dependencies. The notebook
+contains existing code and references external or local data; its training
+and reported accuracy have not been rerun or independently validated.
+The HTML export is preserved as a historical file, not as a second runnable
+notebook. No credit-card dataset is included in the tracked source list;
+do not assume that private records can be used or redistributed.
+
+The dashboard metrics below are the previously reported project observations,
+not new measurements or verified real-world fraud rates.
 
 ## Key Insights
 
