@@ -27,21 +27,37 @@ This project analyzes historical credit card transaction data to identify suspic
 
 * `report.pdf` – Detailed Project Report
 * `dashboard.pbix` – Power BI Dashboard File
-* `dashboard.pbix.zip` – archived Power BI dashboard
+* `dashboard.pbix.zip` – alternate-extension copy of `dashboard.pbix`, not a separately compressed backup at this revision
 * `autoencoder-model(1).ipynb` – the actual Jupyter notebook (JSON)
 * `autoencoder-model-export.html` – unchanged HTML/Excel-style export formerly mislabeled as a notebook; not executable in Jupyter
 * `Dashboard.png` – dashboard preview
 
 ## Notebook and dashboard usage
 
-Open `dashboard.pbix` in Power BI Desktop. Open the actual notebook
+Open `dashboard.pbix` directly in Power BI Desktop. At this revision, both
+`dashboard.pbix` and `dashboard.pbix.zip` have the same Git blob ID and file
+size. The `.zip` name is not evidence of an independent backup or a wrapper
+archive containing another PBIX file. Neither file has been opened to verify
+its internal contents. To compare the current local copies without editing,
+extracting or launching either file, run from the repository folder:
+
+```sh
+git hash-object -- dashboard.pbix dashboard.pbix.zip
+```
+
+Matching object IDs indicate identical contents. Different IDs indicate that
+the copies differ; preserve both until you have reviewed their provenance.
+
+Open the actual notebook
 `autoencoder-model(1).ipynb` using Jupyter only after reviewing the cells,
 their dataset/setup requirements and original dependencies. The notebook
 contains existing code and references external or local data; its training
 and reported accuracy have not been rerun or independently validated.
 The HTML export is preserved as a historical file, not as a second runnable
-notebook. No credit-card dataset is included in the tracked source list;
-do not assume that private records can be used or redistributed.
+notebook. No standalone credit-card dataset appears in the tracked file list.
+The dashboard and notebook outputs may themselves contain embedded records;
+that has not been inspected or verified. Review and remove any private data
+before redistributing a dashboard, report, notebook or its rendered output.
 
 The dashboard metrics below are the previously reported project observations,
 not new measurements or verified real-world fraud rates.
