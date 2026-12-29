@@ -54,7 +54,27 @@ their dataset/setup requirements and original dependencies. The notebook
 contains existing code and references external or local data; its training
 and reported accuracy have not been rerun or independently validated.
 The HTML export is preserved as a historical file, not as a second runnable
-notebook. No standalone credit-card dataset appears in the tracked file list.
+notebook.
+
+### Reproduction barriers identified from notebook source
+
+- The notebook declares Python 3.13.5, but dependencies are not pinned. Its
+  imports include pandas, Keras, NumPy, scikit-learn, Matplotlib and Seaborn.
+  The notebook uses a local Windows CSV path and expects a `Class` field.
+  Supply only appropriately licensed, de-identified input in a local copy.
+- The notebook uses pandas `DataFrame.append`, which is unavailable in recent
+  pandas releases. Review compatibility before trying a new environment;
+  notebook execution and version compatibility have not been established.
+- The source fits a min-max scaler on all included rows before the classifier
+  split. Its latent representation is also derived from an autoencoder trained
+  before that split, including normal samples later used for classifier
+  evaluation. This can leak information into held-out measurements. For a
+  credible evaluation, establish disjoint partitions before fitting any
+  preprocessing or representation learner, and retain an untouched test set.
+  Report class-aware metrics such as precision, recall and a confusion matrix;
+  the historical accuracy alone is not evidence of out-of-sample performance.
+
+No standalone credit-card dataset appears in the tracked file list.
 The dashboard and notebook outputs may themselves contain embedded records;
 that has not been inspected or verified. Review and remove any private data
 before redistributing a dashboard, report, notebook or its rendered output.
