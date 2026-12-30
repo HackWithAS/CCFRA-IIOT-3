@@ -56,6 +56,28 @@ and reported accuracy have not been rerun or independently validated.
 The HTML export is preserved as a historical file, not as a second runnable
 notebook.
 
+### Safe offline preflight (Python standard library only)
+
+From the repository root, run:
+
+```sh
+python check_notebook.py
+python -m unittest -v test_check_notebook
+```
+
+The preflight validates version-4 notebook JSON and compiles each plain-Python
+code cell independently. It checks only the HTML file header and optionally
+compares the dashboard copies (hashing bytes, never opening their contents):
+
+```sh
+python check_notebook.py --compare-dashboard dashboard.pbix dashboard.pbix.zip
+```
+
+This check does not execute a kernel, install dependencies, download data,
+render historical output, train the model or validate reported metrics.
+The tests use synthetic files; treat a syntax pass as preparation for
+reviewing dependencies and data leakage, not a reproducibility guarantee.
+
 ### Reproduction barriers identified from notebook source
 
 - The notebook declares Python 3.13.5, but dependencies are not pinned. Its
