@@ -65,8 +65,10 @@ python check_notebook.py
 python -m unittest -v test_check_notebook
 ```
 
-The preflight validates version-4 notebook JSON and compiles each plain-Python
-code cell independently. It checks only the HTML file header and optionally
+The preflight checks version-4 notebook JSON and compiles each plain-Python
+code cell independently. Duplicate JSON keys, nonstandard numeric constants
+and structural nesting beyond 128 levels are rejected; this is not a full nbformat schema
+validator. It checks only the HTML file header and optionally
 compares the dashboard copies (hashing bytes, never opening their contents):
 
 ```sh

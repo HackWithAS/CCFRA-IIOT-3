@@ -7,6 +7,45 @@ import re
 import sys
 
 MAX_NOTEBOOK_BYTES = 5 * 1024 * 1024
+MAX_JSON_DEPTH = 128
+
+
+def check_json_depth(text):
+    """Bound structural nesting before calling the recursive JSON parser."""
+    depth = 0
+    inside_string = escaped = False
+    for character in text:
+        if inside_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                inside_string = False
+        elif character == '"':
+            inside_string = True
+        elif character in "[{":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError("Notebook JSON exceeds parser depth limits")
+        elif character in "]}":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("Unbalanced JSON structure")
+    # JSON syntax, including mismatched closing delimiters, is checked below.
+
+
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def invalid_json_constant(_value):
+    raise ValueError("Nonstandard JSON numeric constant")
 
 
 def inspect_notebook(path):
@@ -19,9 +58,13 @@ def inspect_notebook(path):
     if len(payload) > MAX_NOTEBOOK_BYTES:
         raise ValueError("Notebook is larger than the 5 MiB offline check limit")
     try:
-        notebook = json.loads(payload.decode("utf-8-sig"))
-    except (UnicodeError, json.JSONDecodeError):
-        raise ValueError("Notebook is not valid UTF-8 JSON") from None
+        text = payload.decode("utf-8-sig")
+        check_json_depth(text)
+        notebook = json.loads(text,
+                              object_pairs_hook=unique_json_object,
+                              parse_constant=invalid_json_constant)
+    except (ValueError, RecursionError):
+        raise ValueError("Notebook is not valid, unambiguous UTF-8 JSON within parser depth limits") from None
     if not isinstance(notebook, dict) or type(notebook.get("nbformat")) is not int or notebook.get("nbformat") != 4:
         raise ValueError("Expected a version-4 notebook object")
     cells = notebook.get("cells")
@@ -40,7 +83,7 @@ def inspect_notebook(path):
             raise ValueError(f"Code cell {position} has invalid source")
         try:
             compile(source, f"cell-{position}", "exec", dont_inherit=True)
-        except (SyntaxError, ValueError):
+        except (SyntaxError, ValueError, RecursionError):
             # Do not echo source lines, outputs or embedded data in reports.
             raise ValueError(f"Code cell {position} does not compile as plain Python") from None
         code_count += 1

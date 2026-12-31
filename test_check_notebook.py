@@ -61,6 +61,31 @@ class NotebookCheckTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     inspect_notebook(self.nb)
 
+    def test_ambiguous_or_nonstandard_json_is_rejected(self):
+        for payload in [
+            '{"nbformat":3,"nbformat":4,"cells":[{"cell_type":"code","source":"x=1"}]}',
+            '{"nbformat":4,"cells":[{"cell_type":"code","source":"broken (","source":"x=1"}]}',
+            '{"nbformat":4,"cells":[{"cell_type":"code","source":"x=1","metadata":{"x":NaN}}]}',
+        ]:
+            with self.subTest(payload=payload):
+                self.nb.write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "JSON"):
+                    inspect_notebook(self.nb)
+
+    def test_deep_json_reports_clean_cli_failure(self):
+        depth = 1500
+        payload = '{"nbformat":4,"cells":' + '[' * depth + '0' + ']' * depth + '}'
+        self.nb.write_text(payload, encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(main(["--notebook", str(self.nb), "--export", str(self.html)]), 1)
+        self.assertIn("Offline check failed", errors.getvalue())
+        self.assertIn("depth limits", errors.getvalue())
+        self.assertNotIn("Traceback", errors.getvalue())
+
+    def test_brackets_in_quoted_source_are_not_structural_nesting(self):
+        self.fixture("x = " + repr('[' * 500 + '"' + '\\' + '}' * 500))
+        self.assertEqual(inspect_notebook(self.nb), (2, 1))
+
     def test_export_header(self):
         inspect_export(self.html)
         self.html.write_text("not HTML", encoding="utf-8")
